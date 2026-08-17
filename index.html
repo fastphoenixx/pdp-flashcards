@@ -1,0 +1,185 @@
+<title>Flashcards — Abordagens do PDP</title>
+<style>
+  :root{
+    --azul:#003366; --verde:#006633; --azul-claro:#E8EDF3; --verde-claro:#E6F0EA;
+    --grafite:#2B2F33; --cinza:#6B7176; --fundo:#F7F8F9; --card:#FFFFFF; --borda:#E3E6E8;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --azul:#7FA8D4; --verde:#5FBF8A; --azul-claro:#1B2733; --verde-claro:#16281F;
+      --grafite:#E8EAEC; --cinza:#9AA1A7; --fundo:#121517; --card:#1A1E21; --borda:#2C3235;
+    }
+  }
+  :root[data-theme="dark"]{
+    --azul:#7FA8D4; --verde:#5FBF8A; --azul-claro:#1B2733; --verde-claro:#16281F;
+    --grafite:#E8EAEC; --cinza:#9AA1A7; --fundo:#121517; --card:#1A1E21; --borda:#2C3235;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--fundo);color:var(--grafite);
+       font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       padding:24px 16px 64px}
+  .wrap{max-width:780px;margin:0 auto}
+  header{border-bottom:3px solid var(--verde);padding-bottom:12px;margin-bottom:20px}
+  h1{margin:0 0 4px;font-size:1.35rem;color:var(--azul)}
+  .sub{color:var(--cinza);font-size:.85rem}
+  .barra{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  button{font:inherit;font-size:.82rem;padding:7px 13px;border:1px solid var(--borda);
+         background:var(--card);color:var(--grafite);border-radius:999px;cursor:pointer}
+  button:hover{border-color:var(--azul)}
+  button.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+  .prog{height:5px;background:var(--borda);border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .prog>i{display:block;height:100%;background:var(--verde);width:0;transition:width .25s}
+  .stats{display:flex;justify-content:space-between;font-size:.78rem;color:var(--cinza);margin-bottom:18px}
+  .card{background:var(--card);border:1px solid var(--borda);border-left:5px solid var(--azul);
+        border-radius:10px;padding:26px 24px;min-height:200px;display:flex;flex-direction:column;
+        justify-content:center;cursor:pointer;user-select:none}
+  .card:hover{border-left-color:var(--verde)}
+  .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);margin-bottom:12px}
+  .q{font-size:1.12rem;font-weight:600;color:var(--azul)}
+  .a{margin-top:18px;padding-top:16px;border-top:1px dashed var(--borda);font-size:.98rem}
+  .dica{margin-top:16px;font-size:.75rem;color:var(--cinza);font-style:italic}
+  .acoes{display:flex;gap:10px;margin-top:16px}
+  .acoes button{flex:1;border-radius:8px;padding:11px;font-size:.88rem;font-weight:600}
+  .errei{border-color:#C0392B;color:#C0392B}
+  .acertei{border-color:var(--verde);color:var(--verde)}
+  .fim{text-align:center;padding:40px 20px;background:var(--verde-claro);border-radius:10px}
+  .fim h2{color:var(--verde);margin:0 0 8px}
+  .hide{display:none}
+
+  nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+  nav a{font-size:.82rem;padding:7px 13px;border:1px solid var(--borda);border-radius:999px;
+        text-decoration:none;color:var(--grafite);background:var(--card)}
+  nav a:hover{border-color:var(--azul)}
+  nav a.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+</style>
+
+<div class="wrap">
+<nav>
+  <a href="./" class="on">Flashcards</a>
+  <a href="guia.html">Guia de estudo</a>
+  <a href="flashcards-abordagens-pdp.tsv" download>Baixar p/ Anki</a>
+</nav>
+
+<header>
+  <h1>Abordagens de Desenvolvimento de Produto</h1>
+  <div class="sub">Engenharia de Produto · Aula 03 · teste de 17/08, 19:00–19:15 — Rozenfeld, cap. 1 (1.7 e 1.8)</div>
+</header>
+
+<div class="barra" id="filtros"></div>
+<div class="barra">
+  <button onclick="embaralhar()">↺ Embaralhar</button>
+  <button onclick="reiniciar()">⟲ Recomeçar</button>
+  <button id="btErradas" onclick="soErradas()">Só as que errei</button>
+</div>
+
+<div class="prog"><i id="barra"></i></div>
+<div class="stats"><span id="pos"></span><span id="placar"></span></div>
+
+<div id="area">
+  <div class="card" id="card" onclick="virar()">
+    <div class="tag" id="tag"></div>
+    <div class="q" id="q"></div>
+    <div class="a hide" id="a"></div>
+    <div class="dica" id="dica">clique no cartão ou aperte espaço para ver a resposta</div>
+  </div>
+  <div class="acoes hide" id="acoes">
+    <button class="errei" onclick="responder(false)">Não sabia  (1)</button>
+    <button class="acertei" onclick="responder(true)">Sabia  (2)</button>
+  </div>
+</div>
+
+<div class="fim hide" id="fim">
+  <h2>Fim da rodada</h2>
+  <p id="resumo"></p>
+  <button onclick="soErradas()">Revisar as que errei</button>
+  <button onclick="reiniciar()">Começar de novo</button>
+</div>
+  <footer style="margin-top:3em;padding-top:1.2em;border-top:1px solid var(--borda);font-size:.76rem;color:var(--cinza)">
+    Material de estudo pessoal. Resumo e cartões elaborados a partir de
+    ROZENFELD, H. et al. <em>Gestão de Desenvolvimento de Produtos</em> (Saraiva, 2006), cap. 1 —
+    disciplina EPR 0013, Engenharia de Produção · UnB.
+  </footer>
+</div>
+
+<script>
+const TODOS = [{"q": "Quantas eras de evolução da gestão do PDP existem, e quais são?", "a": "Três: (1) Desenvolvimento Sequencial de Produtos, (2) Desenvolvimento Integrado de Produtos, (3) Novas abordagens para o Desenvolvimento Integrado.", "t": "eras"}, {"q": "Quais são as 2 abordagens da era do Desenvolvimento Sequencial?", "a": "Tradicional (ou Sequencial) e Metodologia de Projeto.", "t": "eras"}, {"q": "Quais são as 3 abordagens da era do Desenvolvimento Integrado?", "a": "Engenharia Simultânea, Stage-Gates e Modelo de Funil.", "t": "eras"}, {"q": "Quais são as 4 abordagens da era das Novas Abordagens?", "a": "Lean, Design for Six Sigma (DFSS), Modelos de Maturidade e Gerenciamento do Ciclo de Vida dos Produtos (PLM).", "t": "eras"}, {"q": "Qual é a melhor abordagem de gestão do PDP?", "a": "Nenhuma. Não existe uma única melhor abordagem para todas as empresas — depende do contexto.", "t": "conceito"}, {"q": "De que depende a escolha da abordagem mais adequada?", "a": "Do ambiente competitivo, das capacitações existentes, do desempenho do PDP, da complexidade do produto e do status estático/dinâmico das inovações no setor.", "t": "conceito"}, {"q": "O que originou o Desenvolvimento de Produtos Sequencial?", "a": "Os princípios da administração científica (divisão de tarefas, a maneira ótima, as pessoas certas) e a estruturação funcional das organizações, após a produção em massa de Ford.", "t": "sequencial"}, {"q": "Por que a abordagem tradicional se chama \"sequencial\"?", "a": "Porque a informação sobre o produto era definida numa ordem lógica de uma área funcional para outra — Marketing, depois Design, Engenharia, Produção — sem interação forte entre elas.", "t": "sequencial"}, {"q": "No Desenvolvimento Sequencial, quando os fornecedores eram envolvidos?", "a": "Somente nas fases finais do desenvolvimento; a empresa procurava ser excessivamente autossuficiente.", "t": "sequencial"}, {"q": "Como era a carreira do profissional no Desenvolvimento Sequencial?", "a": "Especializado, com promoção essencialmente vertical e sem mobilidade horizontal — valorizava o aprofundamento e o isolamento do conhecimento.", "t": "sequencial"}, {"q": "Qual era a premissa implícita do Desenvolvimento Sequencial?", "a": "Que a excelência no desenvolvimento de produto dependia única e exclusivamente da excelência dentro de cada área de especialização.", "t": "sequencial"}, {"q": "No Desenvolvimento Sequencial, qual era o problema do gerente de projeto?", "a": "Ele surgiu para cuidar do projeto como um todo, mas seu poder e influência eram limitados e bem menores que os do gerente funcional, que tomava a decisão final.", "t": "sequencial"}, {"q": "O que foi a abordagem das Metodologias de Projeto?", "a": "A busca de excelência funcional — encontrar a sequência de etapas e atividades mais racional para desenvolver um produto. Ainda com gerenciamento funcional, sem visão de processo integrado.", "t": "sequencial"}, {"q": "Qual a diferença entre Tradicional e Metodologia de Projeto?", "a": "Ambas são sequenciais e funcionais. A Metodologia de Projeto acrescenta a sistematização das atividades por métodos, mas ainda não integra as áreas nem tem visão de processo.", "t": "sequencial"}, {"q": "Quando surgiu o movimento da Engenharia Simultânea, e por quê?", "a": "No final dos anos 1980, pela maior diversidade de produtos, valorização de prazos, pressão de custos, regulamentação socioambiental, aceleração da inovação e clientes mais exigentes.", "t": "integrado"}, {"q": "Qual foi a inovação organizacional mais significativa da Engenharia Simultânea?", "a": "Os times multifuncionais de projeto encabeçados por um gerente de projeto peso pesado — a descoberta da Estrutura Matricial Forte.", "t": "integrado"}, {"q": "Quais técnicas foram sistematizadas pelo movimento da Engenharia Simultânea?", "a": "QFD (Desdobramento da Função Qualidade), matriz de seleção de Pugh, FMEA (Análise dos Modos de Falha e seus Efeitos) e Análise de Valor.", "t": "integrado"}, {"q": "Qual o foco principal da abordagem Stage-Gates?", "a": "O foco no processo de negócio, com ênfase na avaliação da transição de fases — procedimentos sistemáticos para aprovar a passagem de uma fase à seguinte.", "t": "integrado"}, {"q": "Quem propôs o Modelo de Funil e o que ele integra?", "a": "Clark e Wheelwright. Integra o planejamento estratégico de mercado e de negócio com as atividades de desenvolvimento de produto.", "t": "integrado"}, {"q": "Como funciona o Modelo de Funil?", "a": "O PDP começa pelo planejamento de um conjunto de projetos (o portfólio) e, por um processo de negócio disciplinado com fases e avaliações, só os produtos com maior probabilidade de sucesso chegam ao mercado.", "t": "integrado"}, {"q": "Qual a contribuição do Modelo de Funil em relação ao Stage-Gates?", "a": "O Funil acrescenta a importância da gestão de portfólio e o relacionamento entre a transição de fases e essa gestão, além do alinhamento com a estratégia.", "t": "integrado"}, {"q": "Cite 4 características da era do Desenvolvimento Integrado de Produtos.", "a": "Desenvolvimento visto como processo; P&D inserido na estratégia da empresa; uso de projetos plataforma e modularizados; simultaneidade e superposição de atividades. (Também: times multifuncionais, fornecedores desde o início, revisão constante, profissionais generalistas.)", "t": "integrado"}, {"q": "No Desenvolvimento Integrado, como é o perfil do profissional?", "a": "Mais generalista, com promoção vertical e horizontal e muita mobilidade interna. A visão ampla é tão importante quanto a competência técnica.", "t": "integrado"}, {"q": "Por que a participação das áreas no início do projeto é fundamental?", "a": "Porque gera consenso sobre os parâmetros básicos do projeto, evitando divergências posteriores e permitindo que ele transcorra de forma mais fluida.", "t": "integrado"}, {"q": "Quais as vantagens obtidas com o Desenvolvimento Integrado?", "a": "Salto na produtividade, na qualidade dos produtos e na rapidez de resposta (menor lead time); maior variedade de produtos e maior taxa de renovação do que a concorrência.", "t": "integrado"}, {"q": "Quais são as duas contribuições principais do Desenvolvimento Lean?", "a": "(1) Visão mais orgânica: máxima simplificação, menos formalização, foco em prototipagem, testes e aprendizagem. (2) Retardar ao máximo as decisões de detalhe, como tolerâncias.", "t": "novas"}, {"q": "No Lean, qual é o papel do gerente de projeto?", "a": "Além de coordenador e motivador, ele é um tutor — orienta o processo de aprendizagem dos engenheiros e técnicos sob sua supervisão, em busca de inovação constante.", "t": "novas"}, {"q": "Por que o Lean prega diminuir a formalização do processo?", "a": "Porque as atividades de formalização não agregam valor — conceito trazido da manufatura enxuta.", "t": "novas"}, {"q": "Qual o foco do Design for Six Sigma (DFSS)?", "a": "A integração entre necessidades dos clientes, requisitos de produto, especificações e tolerâncias por meio de otimização com ferramentas estatísticas e de simulação.", "t": "novas"}, {"q": "O que a abordagem de Modelos de Maturidade propõe?", "a": "O conceito de níveis de maturidade e o uso de indicadores para avaliar o grau de evolução do processo de desenvolvimento, garantindo implantação e melhoria contínua.", "t": "novas"}, {"q": "O que é o Gerenciamento do Ciclo de Vida dos Produtos (PLM)?", "a": "A integração de todas as etapas do ciclo de vida do produto, incluindo a produção e a integração entre projetos, com uso de recursos de TI.", "t": "novas"}, {"q": "Cite as características comuns às novas abordagens do PDP.", "a": "Simplificar a formalização; ênfase na aprendizagem e em soluções inovadoras (mais tempo avaliando soluções, uso de estatística e modelos computacionais, gestão do conhecimento); níveis de maturidade; gerenciamento do ciclo de vida.", "t": "novas"}, {"q": "Quais são as 4 formas de arranjo organizacional do PDP?", "a": "Funcional, Matricial peso leve, Matricial peso pesado e Por projeto (autônoma).", "t": "arranjos"}, {"q": "O que é uma \"função\" no contexto organizacional?", "a": "Uma área de responsabilidade que envolve alto grau de especialização de conhecimento, em formação e experiência. As clássicas no PDP são Marketing, Engenharia e Manufatura.", "t": "arranjos"}, {"q": "Na estrutura funcional, como é a ligação organizacional?", "a": "Forte pela função — hierarquia, espaço físico próprio, orçamento próprio e um gerente originário da própria unidade.", "t": "arranjos"}, {"q": "Na estrutura por projeto, a quem o indivíduo reporta?", "a": "Ao gerente do projeto, e não ao responsável pela área funcional de origem. Normalmente compartilha espaço físico do projeto.", "t": "arranjos"}, {"q": "O que é um Tiger Team?", "a": "Um time com recursos dedicados exclusivamente a um projeto específico de vital importância para a empresa — exemplo típico de organização por projeto.", "t": "arranjos"}, {"q": "Qual a diferença entre gerente peso pesado e peso leve?", "a": "O peso pesado tem completa autonomia sobre orçamento e avaliação de desempenho do time e decide a alocação de recursos. O peso leve é apenas coordenador/administrador, sem autoridade sobre pessoas nem orçamento.", "t": "arranjos"}, {"q": "Na estrutura matricial, quantos superiores o indivíduo tem?", "a": "Dois: um da organização funcional e outro referente ao projeto.", "t": "arranjos"}, {"q": "Qual a questão principal da organização funcional?", "a": "Como garantir a integração entre as diferentes funções para atingir os objetivos do projeto.", "t": "arranjos"}, {"q": "Qual a questão principal da organização por projeto?", "a": "Como compartilhar o aprendizado de um projeto para outro, já que os times ficam isolados e mudam a cada projeto.", "t": "arranjos"}, {"q": "Que arranjo usar para um projeto de atualização ou ajuste de produto?", "a": "Uma organização funcional pode ser suficiente.", "t": "arranjos"}, {"q": "Que arranjo usar para projetos com alto grau de inovação ou forte natureza de P&D?", "a": "A organização por projeto pura pode ser a mais adequada.", "t": "arranjos"}, {"q": "O que a Toyota fez de diferente na organização do seu PDP?", "a": "Manteve a força de coordenação e integração cross-funcional da organização peso pesado e aumentou a capacidade de coordenar vários projetos simultaneamente, por meio de equipes de coordenadores de projetos.", "t": "arranjos"}, {"q": "Qual a diferença entre gestão estratégica e gestão operacional do PDP?", "a": "A estratégica segue a orientação estratégica da empresa e direciona as decisões operacionais. A operacional cuida do planejamento e controle das atividades rotineiras — requisitos, especificações, avaliações, protótipos, custos e prazos.", "t": "conceito"}, {"q": "O que caracteriza uma empresa com excelência em desenvolvimento de produtos?", "a": "Possui um modelo para o PDP com forte consistência entre seus elementos e tem a gestão estratégica e a operacional devidamente articuladas.", "t": "conceito"}];
+const TAGS = {"eras": "Eras e panorama", "conceito": "Conceitos gerais", "sequencial": "Era 1 — Sequencial", "integrado": "Era 2 — Integrado", "novas": "Era 3 — Novas abordagens", "arranjos": "Arranjos organizacionais"};
+let baralho = [], i = 0, virado = false, acertos = 0, erros = 0, erradas = [], filtro = null;
+
+function montarFiltros(){
+  const d = document.getElementById('filtros');
+  d.innerHTML = '<button class="on" onclick="setFiltro(null,this)">Todas ('+TODOS.length+')</button>';
+  for(const [k,nome] of Object.entries(TAGS)){
+    const n = TODOS.filter(c=>c.t===k).length;
+    if(!n) continue;
+    d.innerHTML += '<button onclick="setFiltro(\''+k+'\',this)">'+nome+' ('+n+')</button>';
+  }
+}
+function setFiltro(t, bt){
+  filtro = t;
+  document.querySelectorAll('#filtros button').forEach(b=>b.classList.remove('on'));
+  bt.classList.add('on');
+  reiniciar();
+}
+function reiniciar(){
+  baralho = (filtro ? TODOS.filter(c=>c.t===filtro) : TODOS.slice());
+  embaralhar(true);
+  i=0; acertos=0; erros=0; erradas=[];
+  document.getElementById('fim').classList.add('hide');
+  document.getElementById('area').classList.remove('hide');
+  mostrar();
+}
+function embaralhar(silencioso){
+  for(let k=baralho.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[baralho[k],baralho[j]]=[baralho[j],baralho[k]];}
+  if(!silencioso){ i=0; acertos=0; erros=0; erradas=[]; mostrar(); }
+}
+function soErradas(){
+  if(!erradas.length){ alert('Nenhuma errada nesta rodada.'); return; }
+  baralho = erradas.slice(); erradas=[]; i=0; acertos=0; erros=0;
+  document.getElementById('fim').classList.add('hide');
+  document.getElementById('area').classList.remove('hide');
+  mostrar();
+}
+function mostrar(){
+  if(i>=baralho.length){ return terminar(); }
+  const c = baralho[i];
+  virado = false;
+  document.getElementById('tag').textContent = TAGS[c.t] || c.t;
+  document.getElementById('q').textContent = c.q;
+  document.getElementById('a').textContent = c.a;
+  document.getElementById('a').classList.add('hide');
+  document.getElementById('acoes').classList.add('hide');
+  document.getElementById('dica').classList.remove('hide');
+  document.getElementById('pos').textContent = 'Cartão '+(i+1)+' de '+baralho.length;
+  document.getElementById('placar').textContent = acertos+' sabia · '+erros+' não sabia';
+  document.getElementById('barra').style.width = (i/baralho.length*100)+'%';
+}
+function virar(){
+  if(virado) return;
+  virado = true;
+  document.getElementById('a').classList.remove('hide');
+  document.getElementById('acoes').classList.remove('hide');
+  document.getElementById('dica').classList.add('hide');
+}
+function responder(ok){
+  if(!virado) return;
+  if(ok) acertos++; else { erros++; erradas.push(baralho[i]); }
+  i++; mostrar();
+}
+function terminar(){
+  document.getElementById('area').classList.add('hide');
+  document.getElementById('fim').classList.remove('hide');
+  document.getElementById('barra').style.width = '100%';
+  const tot = acertos+erros;
+  document.getElementById('resumo').textContent =
+    acertos+' de '+tot+' ('+Math.round(acertos/tot*100)+'%). '+
+    (erros ? erros+' para revisar.' : 'Tudo certo.');
+}
+document.addEventListener('keydown', e=>{
+  if(e.code==='Space'){ e.preventDefault(); virado ? null : virar(); }
+  if(e.key==='1') responder(false);
+  if(e.key==='2') responder(true);
+});
+montarFiltros();
+reiniciar();
+</script>

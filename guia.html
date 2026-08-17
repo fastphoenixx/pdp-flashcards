@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.10.2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Guia de estudo — Abordagens do PDP</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <style>
+    :root{
+      --azul:#003366; --verde:#006633; --azul-claro:#E8EDF3; --verde-claro:#E6F0EA;
+      --grafite:#2B2F33; --cinza:#6B7176; --fundo:#F7F8F9; --card:#FFFFFF; --borda:#E3E6E8;
+    }
+    @media (prefers-color-scheme: dark){
+      :root:not([data-theme="light"]){
+        --azul:#7FA8D4; --verde:#5FBF8A; --azul-claro:#1B2733; --verde-claro:#16281F;
+        --grafite:#E8EAEC; --cinza:#9AA1A7; --fundo:#121517; --card:#1A1E21; --borda:#2C3235;
+      }
+    }
+    :root[data-theme="dark"]{
+      --azul:#7FA8D4; --verde:#5FBF8A; --azul-claro:#1B2733; --verde-claro:#16281F;
+      --grafite:#E8EAEC; --cinza:#9AA1A7; --fundo:#121517; --card:#1A1E21; --borda:#2C3235;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--fundo);color:var(--grafite);
+         font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+         padding:24px 16px 64px;max-width:820px;margin:0 auto}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px;padding-bottom:14px;
+        border-bottom:3px solid var(--verde)}
+    nav a{font-size:.82rem;padding:7px 13px;border:1px solid var(--borda);border-radius:999px;
+          text-decoration:none;color:var(--grafite);background:var(--card)}
+    nav a:hover{border-color:var(--azul)}
+    nav a.on{background:var(--azul);color:#fff;border-color:var(--azul)}
+    h1{font-size:1.5rem;color:var(--azul);margin:0 0 .4em}
+    h2{font-size:1.15rem;color:var(--azul);margin-top:1.9em;padding-bottom:.25em;
+       border-bottom:1px solid var(--borda)}
+    h3{font-size:1rem;color:var(--verde);margin-top:1.5em}
+    a{color:var(--azul)}
+    blockquote{border-left:4px solid var(--verde);background:var(--verde-claro);
+               margin:1.2em 0;padding:.8em 1.1em;border-radius:0 6px 6px 0;font-size:.93rem}
+    blockquote p{margin:.4em 0}
+    code{background:var(--azul-claro);padding:1px 5px;border-radius:3px;font-size:.88em}
+    table{border-collapse:collapse;width:100%;font-size:.9rem;margin:1.2em 0;
+          display:block;overflow-x:auto}
+    th,td{border:1px solid var(--borda);padding:8px 11px;text-align:left;vertical-align:top}
+    th{background:var(--azul-claro);color:var(--azul)}
+    tr:nth-child(even) td{background:color-mix(in srgb, var(--card) 92%, var(--borda))}
+    hr{border:none;border-top:1px solid var(--borda);margin:2.4em 0}
+    ul,ol{padding-left:1.3em}
+    li{margin:.3em 0}
+    strong{color:var(--azul)}
+    em{color:var(--cinza)}
+    footer{margin-top:3em;padding-top:1.2em;border-top:1px solid var(--borda);
+           font-size:.78rem;color:var(--cinza)}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="./">◀ Flashcards</a>
+  <a href="guia.html" class="on">Guia de estudo</a>
+  <a href="flashcards-abordagens-pdp.tsv" download>Baixar p/ Anki</a>
+</nav>
+<header id="title-block-header">
+<h1 class="title">Guia de estudo — Abordagens do PDP</h1>
+</header>
+<h1 id="guia-de-estudo--abordagens-de-desenvolvimento-de-produto">Guia
+de estudo — Abordagens de Desenvolvimento de Produto</h1>
+<blockquote>
+<p><strong>Para o teste rápido de hoje, 17/08, 19:00–19:15</strong>
+(Engenharia de Produto, Aula 03). Fonte: Rozenfeld et al. (2006),
+<strong>Capítulo 1, seções 1.7 e 1.8</strong> — em
+<code>04_Referencias/Livros/</code>. Este é o livro-texto dela e a
+Tabela 1.1 (p. 23–24) é o resumo de tudo.</p>
+</blockquote>
+<hr />
+<h2 id="a-ideia-central-em-uma-frase">A ideia central em uma frase</h2>
+<p><strong>A forma de desenvolver produto evoluiu junto com a forma de
+gerir empresa</strong> — de áreas isoladas passando o projeto de mão em
+mão, para times integrados, para processo de negócio ligado à
+estratégia. São <strong>3 eras</strong> e <strong>9
+abordagens</strong>.</p>
+<p>E o ponto que ela mais gosta de cobrar: <strong>não existe a melhor
+abordagem.</strong> A adequada depende do contexto — ambiente
+competitivo, capacitação da empresa, complexidade do produto e se o
+setor é estático ou dinâmico em inovação.</p>
+<hr />
+<h2 id="as-3-eras-e-as-9-abordagens">As 3 eras e as 9 abordagens</h2>
+<h3 id="era-1--desenvolvimento-sequencial-de-produtos">Era 1 —
+Desenvolvimento <strong>Sequencial</strong> de Produtos</h3>
+<table>
+<thead>
+<tr>
+<th>Abordagem</th>
+<th>Foco</th>
+<th>Contribuição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. Tradicional / Sequencial</strong></td>
+<td>Divisão de tarefas, especialização, ênfase nas áreas funcionais</td>
+<td>As únicas técnicas usadas diziam respeito ao
+<strong>produto</strong></td>
+</tr>
+<tr>
+<td><strong>2. Metodologia de Projeto</strong></td>
+<td>Idem, mas com método</td>
+<td><strong>Sistematização das atividades</strong> por meio de
+metodologias (métodos sistemáticos para obter solução, avaliar,
+detalhar, projetar o processo de fabricação)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Origem:</strong> pós-1ª Guerra, produção em massa de Ford +
+administração científica (divisão de tarefas, "a maneira ótima", "as
+pessoas certas") → nasce a <strong>Engenharia Tradicional</strong>.</p>
+<p><strong>Como funcionava:</strong> a informação sobre o produto
+caminhava numa ordem lógica de uma área para outra — Marketing → Design
+→ Engenharia → Produção. Cada área recebia, fazia sua parte e passava
+adiante. <strong>Sem interação forte entre elas.</strong></p>
+<p><strong>Características (decorar — cai muito):</strong></p>
+<ul>
+<li>P&amp;D e DP isolados do resto da empresa, com cultura e linguagem
+próprias</li>
+<li>Barreiras organizacionais e de comunicação significativas</li>
+<li>Alta administração participa pouco das metas</li>
+<li>Hierarquia e linearidade no fluxo de informação</li>
+<li><strong>Fornecedores só entram nas fases finais</strong> (empresa
+quer ser autossuficiente)</li>
+<li>Atividades vistas como de risco → resistência a controle e análise
+de retorno</li>
+<li>Profissionais <strong>especializados</strong>, carreira
+<strong>vertical</strong>, sem mobilidade horizontal</li>
+</ul>
+<p><strong>Deficiências:</strong> dificuldade de compreensão mútua,
+embates entre áreas, gerente de projeto surge mas <strong>com poder
+menor que o gerente funcional</strong>, decisões tomadas de um ponto de
+vista restrito, prejuízo à manufaturabilidade.</p>
+<blockquote>
+<p><strong>Número que ela pode citar:</strong> equipe de projeto de
+montadora japonesa ≈ <strong>485 pessoas</strong> (as mais evoluídas,
+333); norte-americana com desenvolvimento clássico ≈
+<strong>900</strong>; alemã ≈ <strong>1.500 engenheiros</strong>. Não é
+que o trabalho fosse menor — é que no primeiro caso os
+<strong>fornecedores participam do projeto</strong>.</p>
+</blockquote>
+<hr />
+<h3 id="era-2--desenvolvimento-integrado-de-produtos">Era 2 —
+Desenvolvimento <strong>Integrado</strong> de Produtos</h3>
+<p>Surge no <strong>final dos anos 1980 até o final dos 1990</strong>.
+Motivo: aumento da diversidade de produtos, pressão de prazo e custo,
+regulamentação socioambiental, aceleração da inovação, cliente mais
+exigente.</p>
+<table>
+<thead>
+<tr>
+<th>Abordagem</th>
+<th>Foco</th>
+<th>Contribuição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>3. Engenharia Simultânea</strong></td>
+<td>Times multidisciplinares, co-localização, <strong>paralelismo entre
+atividades</strong></td>
+<td>Uso de equipes multidisciplinares e colocalização; conjunto
+integrado de metodologias (filosofias, técnicas e métodos)</td>
+</tr>
+<tr>
+<td><strong>4. Stage-Gates</strong></td>
+<td><strong>Foco na avaliação da transição de fases</strong></td>
+<td>Procedimentos sistemáticos para a transição de fases</td>
+</tr>
+<tr>
+<td><strong>5. Modelo de Funil</strong> (Clark &amp; Wheelwright)</td>
+<td>Foco no <strong>processo de negócio</strong></td>
+<td>Importância da <strong>gestão de portfólio</strong>; relaciona
+transição de fases com a gestão do portfólio</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Engenharia Simultânea — o que ela trouxe:</strong></p>
+<ul>
+<li><strong>Times multifuncionais</strong> de projeto</li>
+<li><strong>Gerente de projeto "peso pesado"</strong> — com poderes
+<strong>superiores</strong> aos dos gerentes funcionais</li>
+<li>Descoberta da <strong>estrutura matricial forte</strong></li>
+<li>Participação de <strong>clientes e fornecedores desde o
+início</strong></li>
+<li>Vantagem da <strong>simultaneidade</strong> de atividades → menos
+tempo, menos custo, mais qualidade</li>
+<li>Sistematizou e classificou as técnicas: <strong>QFD, matriz de Pugh,
+FMEA e Análise de Valor</strong> ⚠️ <em>É daqui que sai tudo que vocês
+vão usar em PSP6 — e ela vai fazer essa ligação.</em></li>
+</ul>
+<p><strong>Modelo de Funil:</strong> parte do <strong>portfólio</strong>
+de projetos; por um processo disciplinado, com fases e avaliações,
+<strong>só os produtos com maior probabilidade de sucesso chegam ao
+mercado</strong>. Alinha o PDP ao <strong>planejamento
+estratégico</strong> (mercadológico, de produto e tecnológico).</p>
+<p><strong>Características da era do Desenvolvimento Integrado (bloco de
+bullets — alto risco de cair):</strong></p>
+<ul>
+<li>Desenvolvimento <strong>visto como processo</strong></li>
+<li>P&amp;D e DP inseridos na estratégia e na cultura da empresa</li>
+<li><strong>Projetos plataforma e modularizados</strong> para gerar
+variedade com baixo investimento</li>
+<li>Desenvolvimento é <strong>preocupação da alta
+administração</strong></li>
+<li><strong>Simultaneidade e superposição</strong> de informações e
+atividades</li>
+<li>Times multifuncionais</li>
+<li><strong>Fornecedores desde o início</strong>, alianças
+estratégicas</li>
+<li>Revisão e avaliação constantes (técnica, custo, alinhamento
+estratégico)</li>
+<li>Profissionais mais <strong>generalistas</strong>, promoção vertical
+<strong>e horizontal</strong>, mobilidade</li>
+<li>Consenso no <strong>início</strong> do projeto evita divergência
+depois</li>
+</ul>
+<hr />
+<h3 id="era-3--novas-abordagens-para-o-desenvolvimento-integrado">Era 3
+— <strong>Novas abordagens</strong> para o Desenvolvimento
+Integrado</h3>
+<table>
+<thead>
+<tr>
+<th>Abordagem</th>
+<th>Foco</th>
+<th>Contribuição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>6. Lean</strong> (Desenvolvimento Enxuto)</td>
+<td>Trabalho em equipe, <strong>simplificação e padronização</strong>,
+ênfase nas fases iniciais, busca de novas soluções</td>
+<td>Valorização do <strong>front-end</strong>; menos atividade
+rotineira, mais teste e busca de solução</td>
+</tr>
+<tr>
+<td><strong>7. Design for Six Sigma (DFSS)</strong></td>
+<td><strong>Otimização</strong> das soluções com ferramentas
+estatísticas</td>
+<td>Liga requisitos → especificações → tolerâncias por técnicas
+estatísticas; robustez</td>
+</tr>
+<tr>
+<td><strong>8. Modelos de Maturidade</strong></td>
+<td>Melhoria <strong>incremental e radical</strong> do processo por
+níveis</td>
+<td>Propõe o conceito de nível de maturidade; indicadores para avaliar a
+evolução</td>
+</tr>
+<tr>
+<td><strong>9. Gerenciamento do Ciclo de Vida (PLM)</strong></td>
+<td>Integração de <strong>todas as etapas do ciclo de vida</strong>,
+inclusive produção e interprojetos</td>
+<td>Gerenciamento integrado usando recursos de TI</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Lean — os dois pontos que o livro destaca:</strong></p>
+<ol type="1">
+<li><strong>Visão mais orgânica</strong>: máxima simplificação e
+<strong>menos formalização</strong> (formalizar não agrega valor);
+valorização do time; foco em <strong>prototipagem e testes</strong> →
+experimentação e aprendizagem. O gerente de projeto vira também
+<strong>tutor</strong> da aprendizagem dos engenheiros.</li>
+<li><strong>Retardar ao máximo as decisões de detalhe</strong> (ex.:
+tolerâncias). O tempo poupado vai para <strong>buscar alternativas de
+solução e entender o problema</strong>.</li>
+</ol>
+<p><strong>Características comuns às novas abordagens:</strong></p>
+<ul>
+<li>Simplificar a formalização, com equipe mais disciplinada +
+ferramentas computacionais</li>
+<li>Ênfase na <strong>aprendizagem</strong> e busca de solução inovadora
+(mais tempo avaliando e propondo soluções; uso intenso de estatística e
+modelos computacionais; <strong>gestão do conhecimento</strong>)</li>
+<li>Adoção de <strong>níveis de maturidade</strong></li>
+<li><strong>Gerenciamento do ciclo de vida</strong> do produto,
+ampliando o escopo e integrando projetos</li>
+</ul>
+<hr />
+<h2 id="18--arranjos-organizacionais-as-4-estruturas">1.8 — Arranjos
+organizacionais (as 4 estruturas)</h2>
+<table>
+<thead>
+<tr>
+<th>Estrutura</th>
+<th>Quem manda</th>
+<th>Exemplo típico</th>
+<th>Questão principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Funcional</strong></td>
+<td>Gerente funcional</td>
+<td>Customização; inovação incremental; empresa pequena</td>
+<td>Como garantir a <strong>integração entre funções</strong>?</td>
+</tr>
+<tr>
+<td><strong>Matricial peso leve</strong></td>
+<td>Funcional forte; o "gerente" é
+<strong>coordenador/administrador</strong>, sem autoridade sobre pessoas
+nem orçamento</td>
+<td>Automóveis tradicionais; eletrônicos; incrementais complexos</td>
+<td>Como equilibrar ligação funcional × projeto?</td>
+</tr>
+<tr>
+<td><strong>Matricial peso pesado</strong></td>
+<td><strong>Gerente peso pesado</strong> — autonomia total sobre
+orçamento e avaliação da equipe</td>
+<td>Projetos recentes de sucesso na automobilística; alta inovação em
+eletrônica; projetos plataforma</td>
+<td>idem</td>
+</tr>
+<tr>
+<td><strong>Por projeto / autônoma</strong></td>
+<td>Gerente de projeto; equipe dedicada (<strong>Tiger
+Team</strong>)</td>
+<td>Empresas que competem por inovação; mudança tecnológica radical;
+aeroespacial</td>
+<td>Como <strong>compartilhar o aprendizado</strong> de um projeto para
+outro?</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Regra prática que ela pode pedir:</strong> projeto mais
+estratégico → peso pesado. Projeto com alta inovação/P&amp;D → por
+projeto puro. Projeto de atualização/ajuste do produto → funcional já
+basta.</p>
+<p><strong>Definições que caem:</strong></p>
+<ul>
+<li><strong>Função</strong> = área de responsabilidade com alto grau de
+especialização. As clássicas no PDP: <strong>Marketing, Engenharia e
+Manufatura</strong>.</li>
+<li>Na <strong>funcional</strong>, a ligação forte é pela função
+(hierarquia + espaço físico + orçamento próprios).</li>
+<li>Na <strong>por projeto</strong>, o indivíduo <strong>reporta ao
+gerente de projeto</strong>, não ao funcional, e compartilha espaço
+físico do projeto.</li>
+<li>Na <strong>matricial</strong>, o indivíduo tem <strong>dois
+superiores</strong> — um funcional e um de projeto.</li>
+<li><strong>Toyota</strong>: reestruturou para manter a força do peso
+pesado <strong>e</strong> coordenar vários projetos ao mesmo tempo, via
+<strong>equipes de coordenadores de projetos</strong>.</li>
+</ul>
+<hr />
+<h2 id="as-6-pegadinhas-mais-prováveis">As 6 pegadinhas mais
+prováveis</h2>
+<ol type="1">
+<li><strong>Peso pesado × peso leve</strong> — quem tem autoridade sobre
+orçamento e avaliação de pessoal. Peso pesado tem; peso leve
+<strong>não</strong> (é coordenador).</li>
+<li><strong>Engenharia Simultânea × Stage-Gates × Funil</strong> — todas
+são da era do Desenvolvimento Integrado, mas o foco é diferente: ES =
+<strong>paralelismo/times</strong>; Stage-Gates = <strong>avaliação da
+transição de fases</strong>; Funil = <strong>processo de negócio +
+portfólio + estratégia</strong>.</li>
+<li><strong>Fornecedor</strong>: no sequencial entra <strong>no
+fim</strong>; no integrado entra <strong>desde o início</strong>.</li>
+<li><strong>Profissional</strong>: sequencial = especialista, carreira
+vertical. Integrado = generalista, carreira vertical <strong>e</strong>
+horizontal.</li>
+<li><strong>Lean ≠ só "enxugar"</strong> — o ponto é <strong>menos
+formalização + mais experimentação</strong> e <strong>retardar a decisão
+de detalhe</strong>.</li>
+<li><strong>"Qual a melhor abordagem?"</strong> — a resposta certa é
+<strong>nenhuma; depende do contexto</strong> (ambiente competitivo,
+capacitação, desempenho do PDP, complexidade do produto, setor
+estático/dinâmico).</li>
+</ol>
+<hr />
+<h2 id="se-o-teste-for-de-psp6-2050">Se o teste for de PSP6 (20:50)</h2>
+<p>O plano diz que o teste de PSP6 é sobre <strong>o andamento do
+projeto e o conteúdo da entrega da semana</strong>. A entrega desta
+semana é <strong>Local/Atividade · Usuários/Clientes</strong>. Saiba
+responder de cabeça:</p>
+<ul>
+<li><strong>Qual é o problema?</strong> Quebra de louça sanitária em
+canteiro gera fragmento cortante que fere o trabalhador.</li>
+<li><strong>Em que fase estamos?</strong> Descoberta (<em>Discover</em>)
+do Diamante Duplo.</li>
+<li><strong>Que método usamos?</strong> Stakeholder Mapping (8
+perguntas) + perguntas da fase de Descoberta (p. 31) + pesquisa
+documental + plano de visita de campo.</li>
+<li><strong>Quem são os stakeholders?</strong> Trabalhador, mestre de
+obras, SESMT, empregador/construtora, fornecedor de louças.</li>
+<li><strong>Quem tem alta influência?</strong> Empregador, SESMT e
+mestre de obras (gerenciar de perto).</li>
+<li><strong>Qual o próximo passo?</strong> Visita de campo → sustentação
+empírica do problema (é a entrega da Aula 03, 24/08).</li>
+<li><strong>Por que não propomos solução?</strong> Porque a fase de
+Descoberta é de compreensão do problema; solução é convergência, vem
+depois.</li>
+</ul>
+<p><em>[Claude — 2026-08-17]</em></p>
+</body>
+</html>
